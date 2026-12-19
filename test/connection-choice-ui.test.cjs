@@ -112,7 +112,7 @@ function loadPanel(locale = 'zh', statusOverrides = {}, languageSettings = {}) {
     } }
   }
   const storage = languageSettings.storage || new Map()
-  const localeListeners = new Set(), disposers = []
+  const localeListeners = new Set(), disposers = [], registrations = []
   let hostSnapshot = { active: languageSettings.hostLocale, revision: 0 }
   const window = {
     __MGW_UI_LOCALE__: locale, localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) },
@@ -125,7 +125,7 @@ function loadPanel(locale = 'zh', statusOverrides = {}, languageSettings = {}) {
   }
   const document = { baseURI: languageSettings.baseURI || 'http://127.0.0.1:3080/', hidden: true, getElementById: () => ({ focus() {} }), addEventListener() {}, removeEventListener() {}, activeElement: null, createElement: () => ({ remove() {} }), head: { appendChild() {} } }
   const file = process.env.MGW_CLIENT_SOURCE || path.join(__dirname, '../lib/client.js')
-  const source = fs.readFileSync(file, 'utf8').replace('    return module.exports', '    exports.testing = { request, DevicePanel, pairingConnectionPlan, recommendConnection, ConnectionChoiceGuide, ConnectionPlanSummary, GatewaySelect, panelCss, styles, colors, FooterButton }; return module.exports')
+  const source = fs.readFileSync(file, 'utf8').replace('    return module.exports', '    exports.testing = { request, DevicePanel, pairingConnectionPlan, recommendConnection, ConnectionChoiceGuide, ConnectionPlanSummary, GatewaySelect, panelCss, styles, colors }; return module.exports')
   vm.runInNewContext(source, { window, document, navigator: { language: locale, userAgent: 'test' }, fetch, URL, AbortController, console, setTimeout, clearTimeout })
   if (languageSettings.hostLocale !== undefined) api.apply({
     locale: {
@@ -133,9 +133,12 @@ function loadPanel(locale = 'zh', statusOverrides = {}, languageSettings = {}) {
       subscribe: listener => { localeListeners.add(listener); return () => localeListeners.delete(listener) },
     },
     effect(fn) { disposers.push(fn()) },
-    slots: { inject(_key, fn) { fn() }, register() {} },
+    slots: {
+      inject(_key, fn) { fn() },
+      register(options, component) { registrations.push({ options, component }) },
+    },
   })
-  return { ...api.testing, calls, timers, timeouts, storage, localeListeners,
+  return { ...api.testing, calls, timers, timeouts, storage, localeListeners, registrations,
     setHostLocale(active) {
       hostSnapshot = { active, revision: hostSnapshot.revision + 1 }
       for (const listener of localeListeners) listener()
@@ -779,20 +782,39 @@ test('wizard modal traps keyboard focus and closes without saving or closing the
 })
 
 
+test('le plugin contribue une section des réglages sans bouton de barre latérale', async () => {
+  const api = loadPanel('zh', {}, { hostLocale: 'fr' })
+  assert.equal(api.registrations.length, 1)
+  const [{ options, component }] = api.registrations
+  assert.equal(options.name, 'settings.section')
+  assert.equal(options.id, 'mobile-gateway-devices')
+  assert.equal(options.order, 30)
+  assert.equal(typeof options.label, 'function')
+  assert.equal(options.label(), 'Whaleness Mobile Devices')
+  let root
+  await act(async () => { root = create(React.createElement(component, { close() {} })) })
+  const panel = root.root.findByProps({ className: 'mobile-gateway-panel mgw-settings-panel' })
+  assert.equal(panel.type, 'section')
+  assert.equal(root.root.findAllByProps({ role: 'dialog' }).length, 0)
+  assert.equal(root.root.findAllByProps({ 'aria-modal': true }).length, 0)
+  assert.equal(root.root.findAllByProps({ className: 'mgw-footer-button' }).length, 0)
+  await act(async () => root.unmount())
+  api.dispose()
+})
+
 test('language follows DSH live and manual choices preserve open panel drafts', async () => {
   const api = loadPanel('zh', {}, { hostLocale: 'en' })
   let root
-  await act(async () => { root = create(React.createElement(React.Fragment, null,
-    React.createElement(api.DevicePanel), React.createElement(api.FooterButton, { wide: true }))) })
+  await act(async () => { root = create(React.createElement(api.DevicePanel)) })
   const language = () => root.root.findAllByType(api.GatewaySelect).find(node => node.props['data-ui-language'])
   assert.equal(language().props.value, 'system')
   assert.equal(language().props['aria-label'], 'Interface language')
-  assert.equal(root.root.findAllByType('button').some(node => node.props['aria-label'] === 'whaleness Mobile Devices'), true)
+  assert.equal(api.registrations[0].options.label(), 'Whaleness Mobile Devices')
   const address = () => root.root.findByProps({ id: 'mgw-pairing-url' })
   await act(async () => address().props.onChange({ target: { value: 'wss://draft.example/ws/mobile' } }))
   await act(async () => api.setHostLocale('ja-JP'))
   assert.equal(language().props['aria-label'], '表示言語')
-  assert.equal(root.root.findAllByType('button').some(node => node.props['aria-label'] === 'whaleness モバイルデバイス'), true)
+  assert.equal(api.registrations[0].options.label(), 'Whaleness モバイルデバイス')
   assert.equal(address().props.value, 'wss://draft.example/ws/mobile')
   await act(async () => language().props.onChange({ target: { value: 'en' } }))
   assert.equal(api.storage.get('mobile-gateway-ui-locale'), 'en')

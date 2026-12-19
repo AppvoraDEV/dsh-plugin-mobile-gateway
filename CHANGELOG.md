@@ -1,5 +1,9 @@
 # 版本记录
 
+## 0.13.2
+
+- Interface : l'entrée Whaleness Mobile Devices vit directement dans les réglages DSH, comme section dédiée, et non plus dans la barre latérale. Le panneau s'affiche dans la fenêtre des réglages.
+
 ## 0.13.1
 
 - 修复：默认 bundle 不再覆盖核心行 `session-query-sqlite`。在 DSH 运行时安装会触发实时重组；修改该行会重启 `sessionQuery` 及其消费者 `sessionController`，从而中断正在进行的会话和工具调用。全文搜索改为显式可选的 `cordis.search-sqlite.patch.yml`，只能在无活动会话并重启 DSH 时启用。

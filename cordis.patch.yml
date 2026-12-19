@@ -28,11 +28,10 @@
         requireAuth: true
         adminLoopbackOnly: true
         pairingTtlMs: 300000
-        # DSH WebUI remains loopback-only on 3080. The plugin owns this
-        # authenticated, WebSocket-only LAN listener for phones on the same
-        # private network.
-        lanEnabled: true
-        lanHost: 0.0.0.0
+        # Build local AppVora : aucun port LAN ouvert par défaut. Le
+        # WebSocket reste disponible en boucle locale via le serveur web DSH.
+        lanEnabled: false
+        lanHost: 127.0.0.1
         lanPort: 3081
         # PC only: the UI can enable Quick or named Cloudflare Tunnel.
         # Both use a separate authenticated loopback-only mobile endpoint.

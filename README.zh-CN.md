@@ -15,7 +15,7 @@
 > 当前源码增加实验性 **P2P 优先** 传输：开启 `webrtc.enabled` 后，支持该能力的新客户端通过现有鉴权 WebSocket 协商双 WebRTC DataChannel，准备失败整组回退 WebSocket。首次使用默认“局域网直连”，通过同一 Wi-Fi 下的主机地址使用 WebSocket；可在“连接与配对 → 连接方案”主动选择“公网入口 + 优先 P2P（实验）”或其他方案，已保存的选择会保留；旧客户端保持原行为。**网关可联调，Android/iOS App 待接入，尚未发布**。详见 [App 接入契约](docs/webrtc-app-integration.md)、[运行库决策](docs/webrtc-runtime-decision.md) 和 [验收记录](docs/webrtc-acceptance.md)。
 
 
-DeepSeek Harness 的第三方设备鉴权移动网关，支持会话与实时事件、排队消息同步及编辑/删除/Steer、Session 归档和重命名的双向同步、停止当前生成并稍后继续、任务列表和当前 Goal 同步及管理、服务端驱动的命令和技能菜单、Human-in-the-loop、图片及文件传输。安装后，Harness WebUI 左侧边栏会出现“移动设备”入口，可直接开启网关、生成配对二维码和管理可信设备。
+DeepSeek Harness 的第三方设备鉴权移动网关，支持会话与实时事件、排队消息同步及编辑/删除/Steer、Session 归档和重命名的双向同步、停止当前生成并稍后继续、任务列表和当前 Goal 同步及管理、服务端驱动的命令和技能菜单、Human-in-the-loop、图片及文件传输。安装后，DSH 设置页会直接出现“Whaleness Mobile Devices”分区，可直接开启网关、生成配对二维码和管理可信设备。
 
 > RC.3 团队投影与子代理控制接口已补充兼容，升级风险及移动端后续工作见 [RC.3 兼容性评估](docs/dsh-0.2.2-rc.3-compatibility-audit.md)。
 
@@ -214,13 +214,13 @@ npx --yes dsh-plugin-mobile-gateway@latest init
 dsh web
 ```
 
-打开 WebUI，确认左侧边栏底部出现“移动设备”。
+打开 WebUI，进入设置，确认设置导航中出现“Whaleness Mobile Devices”。
 
 ## 局域网配对
 
 适用于 DSH 电脑和移动设备位于同一个可互访的局域网。
 
-1. 打开 WebUI 的“移动设备”。
+1. 在 WebUI 的“设置 → Whaleness Mobile Devices”中打开移动设备面板。
 2. 将“网关运行模式”设为“常驻开启”（短期配对也可选“临时开启”）。
 3. 保持“设备鉴权”开启。
 4. 首次使用默认“局域网直连”，确认地址为 `ws://<电脑局域网 IP>:3081/ws/mobile`。不确定如何选择时，打开“连接与配对 → 帮我选择合适的连接方式”，依次选择手机网络、主机类型和 Tailscale 使用情况，查看推荐原因与配置前提；只有点击“使用推荐方案”才保存。推荐入口默认收起，点击后才显示选择卡片；连接方案、配对地址等手动设置始终显示，也可直接选择 P2P。即使 Cloudflare Tunnel 已开启，也无需关闭它。

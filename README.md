@@ -15,7 +15,7 @@
 > Current source adds experimental **P2P-first** transport. With `webrtc.enabled: true`, compatible clients negotiate two WebRTC DataChannels over the existing authenticated WebSocket and fall back as a group to WebSocket. First use defaults to LAN direct over WebSocket on the same Wi-Fi. Opt into a P2P or other connection plan under Connection & Pairing; saved choices are preserved. Existing clients are unchanged. **Gateway ready for integration; Android/iOS integration and device acceptance are pending. Not released.** See the [client contract](docs/webrtc-app-integration.md), [runtime decision](docs/webrtc-runtime-decision.md), and [acceptance record](docs/webrtc-acceptance.md).
 
 
-A third-party mobile gateway for DeepSeek Harness with device authentication. Supports sessions and live events; queued-message synchronization, editing, deletion, and Steer; bidirectional session archiving and renaming; stopping and resuming generation; task lists and the current Goal; server-driven command and skill menus; human-in-the-loop workflows; and image and file transfers. After installation, a Mobile Devices entry appears in the Harness WebUI sidebar for enabling the gateway, generating pairing QR codes, and managing trusted devices.
+A third-party mobile gateway for DeepSeek Harness with device authentication. Supports sessions and live events; queued-message synchronization, editing, deletion, and Steer; bidirectional session archiving and renaming; stopping and resuming generation; task lists and the current Goal; server-driven command and skill menus; human-in-the-loop workflows; and image and file transfers. After installation, a Whaleness Mobile Devices section appears directly in DSH Settings for enabling the gateway, generating pairing QR codes, and managing trusted devices.
 
 > RC.3 team projections and subagent controls are now supported. See the [compatibility audit and mobile follow-up](docs/dsh-0.2.2-rc.3-compatibility-audit.md) (Chinese).
 
@@ -214,7 +214,13 @@ After installation, stop and restart WebUI:
 dsh web
 ```
 
-Open WebUI and confirm Mobile Devices appears at the bottom of the left sidebar.
+Open WebUI, then open Settings and confirm Whaleness Mobile Devices appears in the settings navigation.
+
+### Optional full-text search
+
+The default bundle only inserts its own rows. It does not change DSH's `session-query-sqlite` row, because installing it while DSH is running would restart `sessionQuery` and its consumer `sessionController`, interrupting active conversations and tool calls.
+
+Mobile full-text search is therefore opt-in. At a quiet time, append the contents of `cordis.search-sqlite.patch.yml` to the profile's own `cordis.patch.yml`, then fully restart DSH. Without that layer, mobile search returns the host's search-disabled refusal; the rest of the gateway works normally.
 
 ## LAN Pairing
 
